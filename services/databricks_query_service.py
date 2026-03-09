@@ -1,5 +1,5 @@
 """
-Servicio para ejecutar consultas SELECT y DML en Databricks,
+Servicio para ejecutar consultas SELECT en Databricks,
 devolviendo resultados estructurados y amigables para el MCP. Usa Context de FastMCP para logging.
 """
 
@@ -16,8 +16,8 @@ from models.query_result_dto import QueryResultDTO
 
 class DatabricksQueryService:
     """
-    Expone la ejecución de SELECT (con resultado estructurado) y DML (UPDATE, INSERT, DELETE, MERGE)
-    para usarlos desde el MCP de forma amigable.
+    Expone la ejecución de SELECT (con resultado estructurado)
+    para usarla desde el MCP de forma amigable.
     """
 
     def __init__(
@@ -80,36 +80,6 @@ class DatabricksQueryService:
         except Exception as e:
             await self._context.error(
                 f"Error al ejecutar SELECT: {e}",
-                logger_name=self._logger.name,
-            )
-            raise
-
-    async def execute_dml(
-        self,
-        query: str,
-        parameters: Optional[list[Any]] = None,
-    ) -> None:
-        """
-        Ejecuta una sentencia DML (UPDATE, INSERT, DELETE, MERGE).
-        No devuelve filas.
-        """
-        try:
-            await self._context.info(
-                "Ejecutando sentencia DML",
-                logger_name=self._logger.name,
-            )
-            await asyncio.to_thread(
-                self._client.execute_dml,
-                query,
-                parameters,
-            )
-            await self._context.info(
-                "DML ejecutado correctamente",
-                logger_name=self._logger.name,
-            )
-        except Exception as e:
-            await self._context.error(
-                f"Error al ejecutar DML: {e}",
                 logger_name=self._logger.name,
             )
             raise
